@@ -98,11 +98,22 @@ button:disabled{opacity:.5}
 
 #chat{
  display:none;
+ flex-direction:column;
  padding:0;
  overflow:hidden;
  height:calc(100dvh - 110px);
  min-height:420px;
  max-height:850px;
+}
+
+#messages{
+ flex:1;
+ min-height:0;
+ height:auto;
+}
+
+.chat-input-area{
+ flex-shrink:0;
 }
 
 .chat-header{
