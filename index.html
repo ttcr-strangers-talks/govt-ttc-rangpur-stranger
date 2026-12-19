@@ -1,1 +1,90 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Govt. TTC Rangpur - Stranger Chatting</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f5f6fa;
+ color:#222;
+}
+header{
+ background:#fff;
+ padding:18px;
+ text-align:center;
+ border-bottom:1px solid #ddd;
+}
+header h2{margin:0;color:#2563eb}
+header p{margin:6px 0 0;color:#777;font-size:13px}
+main{
+ max-width:480px;
+ margin:35px auto;
+ padding:20px;
+}
+.card{
+ background:white;
+ padding:25px 20px;
+ border-radius:15px;
+ box-shadow:0 3px 15px #0001;
+ text-align:center;
+}
+h1{font-size:25px;margin:5px 0 10px}
+.subtitle{color:#777;font-size:14px;line-height:1.6}
+select,button{
+ width:100%;
+ padding:14px;
+ border-radius:9px;
+ margin-top:14px;
+ font-size:15px;
+}
+select{border:1px solid #ddd;background:white}
+button{
+ border:0;
+ background:#2563eb;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:hover{opacity:.9}
+footer{text-align:center;color:#888;font-size:12px;margin:30px}
+</style>
+</head>
+<body>
+<header>
+<h2>GTTC RANGPUR</h2>
+<p>Stranger Chatting</p>
+</header>
+<main>
+<div class="card">
+<h1>Meet New People</h1>
+<p class="subtitle">
+Talk anonymously with strangers.
+Make new friends and enjoy chatting.
+</p>
+<select id="country">
+<option value="bd">Only Bangladesh</option>
+<option value="world">Worldwide</option>
+</select>
+<select id="gender">
+<option value="any">Any Gender</option>
+<option value="male">Male</option>
+<option value="female">Female</option>
+</select>
+<button onclick="startChat()">Start Chatting</button>
+<p class="subtitle">Free • Anonymous • No Signup</p>
+</div>
+</main>
+<footer>
+© 2026 Govt. TTC Rangpur Stranger Chatting
+</footer>
+<script>
+function startChat(){
+ alert("Chat system is coming soon!");
+}
+</script>
+</body>
+</html>
