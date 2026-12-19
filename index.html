@@ -2,89 +2,245 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Govt. TTC Rangpur - Stranger Chatting</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Govt. TTC Rangpur | Stranger Chatting</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f5f6fa;
- color:#222;
-}
-header{
- background:#fff;
- padding:18px;
- text-align:center;
- border-bottom:1px solid #ddd;
-}
-header h2{margin:0;color:#2563eb}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#202124}
+header{background:white;padding:18px;text-align:center;border-bottom:1px solid #e5e7eb}
+header h2{margin:0;color:#2563eb;font-size:23px}
 header p{margin:6px 0 0;color:#777;font-size:13px}
-main{
- max-width:480px;
- margin:35px auto;
- padding:20px;
-}
-.card{
- background:white;
- padding:25px 20px;
- border-radius:15px;
- box-shadow:0 3px 15px #0001;
- text-align:center;
-}
-h1{font-size:25px;margin:5px 0 10px}
-.subtitle{color:#777;font-size:14px;line-height:1.6}
-select,button{
- width:100%;
- padding:14px;
- border-radius:9px;
- margin-top:14px;
- font-size:15px;
-}
-select{border:1px solid #ddd;background:white}
-button{
- border:0;
- background:#2563eb;
- color:white;
- font-weight:bold;
- cursor:pointer;
-}
-button:hover{opacity:.9}
-footer{text-align:center;color:#888;font-size:12px;margin:30px}
+main{max-width:520px;margin:30px auto;padding:15px}
+.card{background:white;border:1px solid #e5e7eb;border-radius:16px;padding:22px;box-shadow:0 4px 18px #00000008}
+h1{text-align:center;font-size:25px;margin:5px}
+.sub{text-align:center;color:#777;font-size:14px;line-height:1.6}
+select,input{width:100%;padding:14px;margin-top:13px;border:1px solid #ddd;border-radius:9px;background:white;font-size:15px}
+button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;background:#2563eb;color:white;font-size:15px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.secondary{background:#eef2ff;color:#2563eb}
+.danger{background:#dc2626}
+#chat{display:none}
+#messages{height:330px;overflow-y:auto;border:1px solid #eee;border-radius:10px;padding:12px;margin:15px 0;background:#fafafa}
+.msg{padding:10px 12px;margin:8px 0;border-radius:12px;background:#e8edff;max-width:85%;overflow-wrap:anywhere}
+.mine{background:#d1fae5;margin-left:auto}
+#status{text-align:center;color:#777;font-size:13px;margin:12px}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0}
+.row button{width:85px;flex-shrink:0}
+footer{text-align:center;color:#999;font-size:12px;margin:30px}
 </style>
 </head>
 <body>
 <header>
-<h2>GTTC RANGPUR</h2>
+<h2>Govt. TTC Rangpur</h2>
 <p>Stranger Chatting</p>
 </header>
+
 <main>
-<div class="card">
+<div class="card" id="home">
 <h1>Meet New People</h1>
-<p class="subtitle">
-Talk anonymously with strangers.
-Make new friends and enjoy chatting.
-</p>
-<select id="country">
+<p class="sub">Talk anonymously with anyone in our campus.<br>Make new friends and connect!</p>
+
+<input id="nickname" maxlength="20" placeholder="Choose a nickname">
+
+<select id="scope">
 <option value="bd">Only Bangladesh</option>
 <option value="world">Worldwide</option>
 </select>
-<select id="gender">
-<option value="any">Any Gender</option>
-<option value="male">Male</option>
-<option value="female">Female</option>
-</select>
-<button onclick="startChat()">Start Chatting</button>
-<p class="subtitle">Free • Anonymous • No Signup</p>
+
+<button id="start" onclick="startChat()">Start Chatting</button>
+<p class="sub">Free • Anonymous • No Signup</p>
+</div>
+
+<div class="card" id="chat">
+<h3 style="text-align:center">Stranger Chat</h3>
+<div id="status">Connecting...</div>
+<div id="messages"></div>
+
+<div class="row">
+<input id="message" placeholder="Type a message..." maxlength="2000">
+<button onclick="sendMessage()">Send</button>
+</div>
+
+<button class="secondary" onclick="nextStranger()">Next Stranger</button>
+<button class="danger" onclick="leaveChat()">Disconnect</button>
+<button class="secondary" onclick="reportUser()">Report Stranger</button>
 </div>
 </main>
+
 <footer>
 © 2026 Govt. TTC Rangpur Stranger Chatting
 </footer>
+
 <script>
-function startChat(){
- alert("Chat system is coming soon!");
+const SUPABASE_URL = "https://aaszpolktrivstkxgrzx.supabase.co/rest/";
+const SUPABASE_KEY = "sb_publishable_n2-J1fl2xx5HCS4aCWkeiw_wszaw3o7";
+
+let db, userId, roomId, partnerId, channel;
+let nickname = "";
+
+const home = document.getElementById("home");
+const chat = document.getElementById("chat");
+const statusBox = document.getElementById("status");
+const messages = document.getElementById("messages");
+
+function setStatus(text){
+ statusBox.textContent=text;
 }
+
+function addMessage(text,mine){
+ const div=document.createElement("div");
+ div.className="msg"+(mine?" mine":"");
+ div.textContent=text;
+ messages.appendChild(div);
+ messages.scrollTop=messages.scrollHeight;
+}
+
+async function startChat(){
+ try{
+  if(SUPABASE_URL.includes("YOUR_") ||
+     SUPABASE_KEY.includes("YOUR_")){
+   alert("First add your Supabase URL and Publishable Key.");
+   return;
+  }
+
+  nickname=document.getElementById("nickname").value.trim();
+  if(!nickname){
+   alert("Please choose a nickname.");
+   return;
+  }
+
+  document.getElementById("start").disabled=true;
+  db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+  let {data:sessionData,error:sessionError}=await db.auth.getSession();
+  if(sessionError) throw sessionError;
+
+  if(!sessionData.session){
+   const {data,error}=await db.auth.signInAnonymously();
+   if(error) throw error;
+   userId=data.user.id;
+  }else{
+   userId=sessionData.session.user.id;
+  }
+
+  const {error:profileError}=await db.from("profiles").upsert({
+   id:userId,
+   nickname:nickname,
+   country:document.getElementById("scope").value,
+   is_online:true
+  });
+  if(profileError) throw profileError;
+
+  home.style.display="none";
+  chat.style.display="block";
+  await findStranger();
+
+ }catch(e){
+  alert("Connection error: "+e.message);
+  document.getElementById("start").disabled=false;
+ }
+}
+
+async function findStranger(){
+ try{
+  roomId=null;
+  partnerId=null;
+  messages.innerHTML="";
+  setStatus("Looking for a stranger...");
+
+  const {data,error}=await db.rpc("find_stranger",{
+   p_scope:document.getElementById("scope").value
+  });
+  if(error) throw error;
+
+  if(data && data.length>0){
+   roomId=data[0].room_id;
+   partnerId=data[0].partner_id;
+   setStatus("Connected! Say hello.");
+   subscribeMessages();
+  }else{
+   setStatus("Waiting for someone to join...");
+  }
+ }catch(e){
+  setStatus("Matching error: "+e.message);
+ }
+}
+
+function subscribeMessages(){
+ if(channel) db.removeChannel(channel);
+
+ channel=db.channel("room-"+roomId)
+ .on("postgres_changes",{
+  event:"INSERT",
+  schema:"public",
+  table:"messages",
+  filter:"room_id=eq."+roomId
+ },payload=>{
+  const m=payload.new;
+  addMessage(m.content,m.sender_id===userId);
+ })
+ .subscribe();
+}
+
+async function sendMessage(){
+ const input=document.getElementById("message");
+ const content=input.value.trim();
+ if(!content || !roomId) return;
+ input.value="";
+
+ const {error}=await db.from("messages").insert({
+  room_id:roomId,
+  sender_id:userId,
+  content:content
+ });
+ if(error){
+  alert("Message error: "+error.message);
+  input.value=content;
+ }
+}
+
+async function leaveChat(){
+ if(roomId){
+  const oldRoom=roomId;
+  roomId=null;
+  if(channel){
+   await db.removeChannel(channel);
+   channel=null;
+  }
+  const {error}=await db.rpc("leave_chat",{p_room:oldRoom});
+  if(error) alert(error.message);
+ }
+ partnerId=null;
+ messages.innerHTML="";
+ setStatus("Disconnected");
+}
+
+async function nextStranger(){
+ await leaveChat();
+ await findStranger();
+}
+
+async function reportUser(){
+ if(!partnerId){
+  alert("No stranger to report.");
+  return;
+ }
+ const reason=prompt("Why are you reporting this user?");
+ if(!reason) return;
+ const {error}=await db.from("reports").insert({
+  reporter_id:userId,
+  reported_id:partnerId,
+  reason:reason
+ });
+ if(error) alert(error.message);
+ else alert("Report submitted.");
+}
+
+document.getElementById("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter") sendMessage();
+});
 </script>
 </body>
 </html>
